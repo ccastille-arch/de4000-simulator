@@ -1,0 +1,142 @@
+<%- include('partials/head') %>
+<body>
+<div class="app-layout">
+  <div class="topbar">
+    <a href="/" class="topbar-brand">⚙️ <span>DE-4000 <span class="brand-sub">Wellhead Panel Simulator</span></span></a>
+    <div class="topbar-right">
+      <span><span class="live-dot"></span>LIVE</span>
+      <span id="topbarTs" style="font-family:var(--mono);font-size:.78rem"></span>
+      <span id="topbarMode" class="pill pill-running">GAS PRIORITY</span>
+    </div>
+  </div>
+  <div class="body-layout">
+    <%- include('partials/nav') %>
+    <main class="main-content">
+      <%- include('partials/flash') %>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem">
+        <h2 style="font-size:1rem;font-weight:700;letter-spacing:1px;color:var(--primary)">GLOBAL PARAMETERS</h2>
+        <div style="display:flex;gap:.8rem;font-size:.8rem">
+          <span>Remote Flow Control: <span class="led led-green" id="ledRFC" style="vertical-align:middle"></span></span>
+          <span>Customer Remote: <span class="led led-gray" id="ledCR" style="vertical-align:middle"></span></span>
+          <span>Equiv Fault: <span class="led led-gray" id="ledEF" style="vertical-align:middle"></span></span>
+          <span>Local E-Stop: <span class="led led-gray" id="ledES" style="vertical-align:middle"></span></span>
+        </div>
+      </div>
+
+      <div class="global-params-layout">
+        <!-- Left: Wellhead choke grid -->
+        <div>
+          <div class="card-title">WELLHEAD CHOKE CONTROL</div>
+          <div style="display:grid;grid-template-columns:70px 1fr 48px 85px 72px 72px 72px;gap:4px;padding:.3rem .5rem;font-size:.7rem;color:var(--text-muted);font-weight:700;letter-spacing:.5px;text-transform:uppercase">
+            <span>Unit</span><span>Choke %</span><span>%</span><span>Status</span><span style="text-align:right">Flow</span><span style="text-align:right">Gas P</span><span style="text-align:right">Oil P</span>
+          </div>
+          <div class="wh-grid" id="whGrid">
+            <% state.wellheads.forEach(wh => { %>
+            <div class="wh-row" data-wh-id="<%= wh.id %>">
+              <span class="wh-id"><%= wh.unitId %></span>
+              <div class="choke-wrap">
+                <div class="choke-bar"><div class="choke-fill" style="width:<%= wh.choke.toFixed(1) %>%"></div></div>
+              </div>
+              <span class="choke-pct wh-choke val"><%= wh.choke.toFixed(1) %></span>
+              <span class="pill pill-<%= wh.status === 'online' ? 'open' : wh.status === 'comms_fault' ? 'fault' : wh.status === 'alarm' ? 'alarm' : 'closed' %> status-pill">
+                <%= wh.status === 'online' ? 'OPEN' : wh.status === 'comms_fault' ? 'COMMS' : wh.status === 'alarm' ? 'ALARM' : 'CLOSED' %>
+              </span>
+              <span class="val wh-actual" style="text-align:right"><%= wh.actualFlow.toFixed(1) %></span>
+              <span class="val wh-gasp" style="text-align:right"><%= wh.gasPress.toFixed(0) %></span>
+              <span class="val wh-oilp" style="text-align:right"><%= wh.oilPress.toFixed(0) %></span>
+            </div>
+            <% }) %>
+          </div>
+
+          <!-- Compressor run status -->
+          <div class="card-title" style="margin-top:.8rem">COMPRESSOR STATUS</div>
+          <div class="comp-grid" id="compGrid">
+            <% state.compressors.forEach(c => { %>
+            <div class="comp-card <%= c.status %>" data-comp-id="<%= c.id %>">
+              <div class="comp-header">
+                <span class="comp-id"><%= c.unitId %></span>
+                <span class="pill pill-<%= c.status === 'running' ? 'online' : c.status === 'alarm' ? 'alarm' : c.status === 'comms_fault' ? 'fault' : 'offline' %> comp-status-pill">
+                  <%= c.status.toUpperCase() %>
+                </span>
+              </div>
+              <div class="kv">
+                <span class="kv-label">Actual</span>
+                <span class="kv-val comp-flow"><%= c.actualFlow.toFixed(0) %></span>
+              </div>
+              <div class="kv">
+                <span class="kv-label">Capacity</span>
+                <span class="kv-val comp-cap"><%= c.capacity.toFixed(0) %>%</span>
+              </div>
+              <div class="kv">
+                <span class="kv-label">Dsch Prs</span>
+                <span class="kv-val comp-dsch"><%= c.dischargePressure.toFixed(0) %> PSI</span>
+              </div>
+            </div>
+            <% }) %>
+          </div>
+        </div>
+
+        <!-- Right: Injection data -->
+        <div>
+          <div class="card-title">WELL INJECTION DATA</div>
+          <div class="card" style="padding:0;overflow:hidden">
+            <table class="inj-table">
+              <thead>
+                <tr>
+                  <th>Well</th>
+                  <th>Act Flow<br><span style="font-weight:400">MSCFD</span></th>
+                  <th>SP<br><span style="font-weight:400">MSCFD</span></th>
+                  <th>Stat Prs<br><span style="font-weight:400">PSI</span></th>
+                  <th>Diff Prs<br><span style="font-weight:400">PSI</span></th>
+                  <th>Temp<br><span style="font-weight:400">°F</span></th>
+                  <th>PID %</th>
+                  <th>Flow</th>
+                </tr>
+              </thead>
+              <tbody id="injTable">
+                <% state.wellheads.forEach(wh => { %>
+                <tr data-wh-id="<%= wh.id %>">
+                  <td><%= wh.unitId %></td>
+                  <td class="wh-actual"><%= wh.actualFlow.toFixed(1) %></td>
+                  <td class="wh-sp"><%= wh.plcSetpoint.toFixed(1) %></td>
+                  <td class="wh-gasp"><%= wh.gasPress.toFixed(0) %></td>
+                  <td class="wh-oilp"><%= wh.oilPress.toFixed(0) %></td>
+                  <td class="wh-temp"><%= wh.temp.toFixed(1) %></td>
+                  <td class="wh-pid"><%= wh.pidOutput.toFixed(1) %></td>
+                  <td><span class="pill pill-<%= wh.flowStatus.toLowerCase() %> wh-flowpill"><%= wh.flowStatus %></span></td>
+                </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- System totals -->
+          <div class="stat-cards" style="grid-template-columns:repeat(4,1fr);margin-top:.8rem">
+            <div class="stat-card">
+              <div class="stat-val" id="totalWhFlow"><%= state.totalWhFlow.toFixed(0) %></div>
+              <div class="stat-label">Total WH Flow<br>MSCFD</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val" id="totalCompFlow"><%= state.totalCompFlow.toFixed(0) %></div>
+              <div class="stat-label">Total Comp Flow<br>MSCFD</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val" id="suctPrs"><%= state.suctionHeaderPressure.toFixed(1) %></div>
+              <div class="stat-label">Suction Press<br>PSI</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val" id="systemState"><%= state.systemState %></div>
+              <div class="stat-label">Op State<br><span id="stateName" style="font-size:.7rem"><%= STATE_NAMES[state.systemState] %></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <%- include('partials/statusbar') %>
+</div>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/socket-client.js"></script>
+</body></html>

@@ -1,0 +1,23 @@
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">⚙️</span>
+    <span class="logo-text">DE-4000</span>
+    <span class="logo-sub">Wellhead Panel Simulator</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="/screen/global-params" class="nav-link <%= screen==='global-params'?'active':'' %>">📊 Global Params</a>
+    <a href="/screen/well-data"     class="nav-link <%= screen==='well-data'?'active':'' %>">🛢 Well Data</a>
+    <a href="/screen/global-menu"   class="nav-link <%= screen==='global-menu'?'active':'' %>">☰ Global Menu</a>
+    <a href="/screen/events"        class="nav-link <%= screen==='events'?'active':'' %>">📋 Events Log</a>
+    <a href="/screen/trends"        class="nav-link <%= screen==='trends'?'active':'' %>">📈 Trends</a>
+    <% if (user && user.role === 'admin') { %>
+    <span class="nav-section-label">Admin</span>
+    <a href="/admin"   class="nav-link <%= screen==='admin'?'active':'' %>">🛡 Admin / Upload</a>
+    <a href="/compare" class="nav-link <%= screen==='comparison'?'active':'' %>">⚖️ Comparison</a>
+    <% } %>
+  </nav>
+  <div class="sidebar-footer">
+    <div><%= user ? user.name : 'Demo' %> &nbsp;<span class="pill pill-<%= user?.role === 'admin' ? 'online' : 'offline' %>" style="font-size:.65rem"><%= user?.role || 'viewer' %></span></div>
+    <a href="/logout" class="btn btn-ghost btn-sm mt-1">Log Out</a>
+  </div>
+</aside>

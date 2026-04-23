@@ -1,0 +1,85 @@
+<%- include('partials/head') %>
+<body>
+<div class="app-layout">
+  <div class="topbar">
+    <a href="/" class="topbar-brand">⚙️ <span>DE-4000 <span class="brand-sub">Events Log</span></span></a>
+    <div class="topbar-right">
+      <span><span class="live-dot"></span>LIVE</span>
+      <span id="topbarTs" style="font-family:var(--mono);font-size:.78rem"></span>
+    </div>
+  </div>
+  <div class="body-layout">
+    <%- include('partials/nav') %>
+    <main class="main-content">
+      <%- include('partials/flash') %>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem">
+        <h2 style="font-size:1rem;font-weight:700;letter-spacing:1px;color:var(--primary)">EVENTS LOG</h2>
+        <button class="btn btn-ghost btn-sm" onclick="clearEvents()">Clear Display</button>
+      </div>
+
+      <div class="filters-bar">
+        <button class="filter-btn active" data-filter="all" onclick="setFilter('all',this)">All</button>
+        <button class="filter-btn" data-filter="hide-state" onclick="setFilter('hide-state',this)">Hide State Changes</button>
+        <button class="filter-btn" data-filter="hide-fault" onclick="setFilter('hide-fault',this)">Hide Faults</button>
+        <button class="filter-btn" data-filter="hide-alarm" onclick="setFilter('hide-alarm',this)">Hide Alarms</button>
+        <button class="filter-btn" data-filter="hide-warning" onclick="setFilter('hide-warning',this)">Hide Warnings</button>
+        <button class="filter-btn" data-filter="hide-reset" onclick="setFilter('hide-reset',this)">Hide Reset</button>
+      </div>
+
+      <div class="card" style="padding:0;overflow:hidden;max-height:calc(100vh - 260px);overflow-y:auto">
+        <table class="ev-table">
+          <thead>
+            <tr>
+              <th style="width:160px">Date / Time</th>
+              <th style="width:110px">State</th>
+              <th style="width:90px">Category</th>
+              <th>Detail</th>
+            </tr>
+          </thead>
+          <tbody id="eventsBody">
+            <% events.forEach(e => { %>
+            <tr class="ev-row ev-<%= e.category %>" data-ev-id="<%= e.id %>">
+              <td style="font-family:var(--mono);font-size:.78rem"><%= new Date(e.timestamp).toLocaleString() %></td>
+              <td><span class="pill pill-<%= e.state === 'RUNNING' ? 'online' : e.state === 'ALARM' ? 'alarm' : e.state === 'COMM FAULT' ? 'fault' : 'offline' %>" style="font-size:.68rem"><%= e.state %></span></td>
+              <td><span class="pill pill-<%= e.category === 'warning' ? 'alarm' : e.category === 'info' ? 'good' : 'offline' %>" style="font-size:.68rem"><%= e.category.toUpperCase() %></span></td>
+              <td style="font-size:.82rem"><%= e.detail %></td>
+            </tr>
+            <% }) %>
+            <% if (!events || events.length === 0) { %>
+            <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:2rem">No events yet — simulation will generate events over time</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+  <%- include('partials/statusbar') %>
+</div>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/socket-client.js"></script>
+<script>
+let activeFilter = 'all';
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilter();
+}
+function applyFilter() {
+  document.querySelectorAll('.ev-row').forEach(row => {
+    const cat = row.dataset.evId ? '' : '';
+    const cls = row.className;
+    if (activeFilter === 'all') { row.style.display = ''; return; }
+    if (activeFilter === 'hide-state'   && cls.includes('ev-state'))   { row.style.display = 'none'; return; }
+    if (activeFilter === 'hide-fault'   && cls.includes('ev-fault'))   { row.style.display = 'none'; return; }
+    if (activeFilter === 'hide-alarm'   && cls.includes('ev-alarm'))   { row.style.display = 'none'; return; }
+    if (activeFilter === 'hide-warning' && cls.includes('ev-warning')) { row.style.display = 'none'; return; }
+    if (activeFilter === 'hide-reset'   && cls.includes('ev-reset'))   { row.style.display = 'none'; return; }
+    row.style.display = '';
+  });
+}
+function clearEvents() { document.getElementById('eventsBody').innerHTML = ''; }
+</script>
+</body></html>

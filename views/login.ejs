@@ -1,0 +1,25 @@
+<%- include('partials/head') %>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">
+      <span class="big-icon">⚙️</span>
+      <h1>DE-4000</h1>
+      <p>Wellhead Panel Simulator</p>
+    </div>
+    <%- include('partials/flash') %>
+    <form method="POST" action="/login">
+      <div style="margin-bottom:.8rem">
+        <label style="display:block;font-size:.8rem;color:var(--text-muted);margin-bottom:.3rem">Panel Password</label>
+        <input type="password" name="password" placeholder="Enter panel password" class="w-full" autofocus required style="width:100%">
+      </div>
+      <button type="submit" class="btn btn-primary w-full" style="width:100%;justify-content:center">
+        Access Panel
+      </button>
+    </form>
+    <p style="text-align:center;font-size:.75rem;color:var(--text-muted);margin-top:1rem">
+      Admin password: 44420 &nbsp;|&nbsp; Any other key = viewer
+    </p>
+  </div>
+</div>
+</body></html>

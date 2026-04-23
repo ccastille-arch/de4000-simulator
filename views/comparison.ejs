@@ -1,0 +1,63 @@
+<%- include('partials/head') %>
+<body>
+<div class="app-layout">
+  <div class="topbar">
+    <a href="/" class="topbar-brand">⚙️ <span>DE-4000 <span class="brand-sub">Comparison Mode</span></span></a>
+    <div class="topbar-right">
+      <span>Side-by-side program comparison</span>
+    </div>
+  </div>
+  <div class="body-layout" style="flex-direction:column">
+    <%- include('partials/flash') %>
+    <p style="padding:.5rem 1rem;font-size:.8rem;color:var(--text-muted)">
+      Upload two different FUXA/DE4K JSON configs — both simulators run simultaneously on the same base data. Compare how different program logic responds.
+    </p>
+    <div class="compare-layout" style="flex:1;overflow:hidden">
+      <!-- Slot A -->
+      <div class="compare-slot" id="slotA">
+        <div class="compare-header">
+          <span>CONFIG A <% if (slotALoaded) { %><span class="pill pill-online" style="font-size:.7rem">LOADED</span><% } else { %><span class="pill pill-offline" style="font-size:.7rem">DEFAULT</span><% } %></span>
+          <form method="POST" action="/compare/upload" enctype="multipart/form-data" style="display:flex;gap:.4rem;align-items:center;margin-left:auto">
+            <input type="hidden" name="slot" value="A">
+            <input type="file" name="fuxa_json" accept=".json" style="font-size:.75rem;color:var(--text)" title="FUXA JSON for Slot A">
+            <input type="file" name="de4k_json" accept=".json" style="font-size:.75rem;color:var(--text)" title="DE4K JSON for Slot A">
+            <button type="submit" class="btn btn-primary btn-sm">Load A</button>
+          </form>
+        </div>
+        <div id="panelA">
+          <div class="card-title" style="color:var(--primary)">WELLHEAD STATUS — SLOT A</div>
+          <div id="whGridA" style="display:flex;flex-direction:column;gap:3px"></div>
+          <div class="card-title" style="margin-top:.6rem">COMPRESSORS — SLOT A</div>
+          <div id="compGridA" class="comp-grid"></div>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="compare-divider"></div>
+
+      <!-- Slot B -->
+      <div class="compare-slot" id="slotB">
+        <div class="compare-header">
+          <span>CONFIG B <% if (slotBLoaded) { %><span class="pill pill-online" style="font-size:.7rem">LOADED</span><% } else { %><span class="pill pill-offline" style="font-size:.7rem">DEFAULT</span><% } %></span>
+          <form method="POST" action="/compare/upload" enctype="multipart/form-data" style="display:flex;gap:.4rem;align-items:center;margin-left:auto">
+            <input type="hidden" name="slot" value="B">
+            <input type="file" name="fuxa_json" accept=".json" style="font-size:.75rem;color:var(--text)" title="FUXA JSON for Slot B">
+            <input type="file" name="de4k_json" accept=".json" style="font-size:.75rem;color:var(--text)" title="DE4K JSON for Slot B">
+            <button type="submit" class="btn btn-primary btn-sm">Load B</button>
+          </form>
+        </div>
+        <div id="panelB">
+          <div class="card-title" style="color:var(--primary)">WELLHEAD STATUS — SLOT B</div>
+          <div id="whGridB" style="display:flex;flex-direction:column;gap:3px"></div>
+          <div class="card-title" style="margin-top:.6rem">COMPRESSORS — SLOT B</div>
+          <div id="compGridB" class="comp-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/comparison.js"></script>
+</body></html>

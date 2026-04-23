@@ -1,0 +1,6 @@
+<% if (flash && flash.msg) { %>
+<div class="flash flash-<%= flash.type || 'success' %>" id="flashMsg">
+  <span><%= flash.msg %></span>
+  <button class="flash-close" onclick="document.getElementById('flashMsg').remove()">×</button>
+</div>
+<% } %>

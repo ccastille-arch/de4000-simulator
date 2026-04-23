@@ -1,0 +1,138 @@
+<%- include('partials/head') %>
+<body>
+<div class="app-layout">
+  <div class="topbar">
+    <a href="/" class="topbar-brand">⚙️ <span>DE-4000 <span class="brand-sub">Well Data</span></span></a>
+    <div class="topbar-right">
+      <span><span class="live-dot"></span>LIVE</span>
+      <span id="topbarTs" style="font-family:var(--mono);font-size:.78rem"></span>
+    </div>
+  </div>
+  <div class="body-layout">
+    <%- include('partials/nav') %>
+    <main class="main-content">
+      <%- include('partials/flash') %>
+      <h2 style="font-size:1rem;font-weight:700;letter-spacing:1px;color:var(--primary);margin-bottom:.8rem">WELL DATA</h2>
+
+      <div class="well-page-tabs">
+        <button class="page-tab active" onclick="showPage(1,this)">Wells 1–5</button>
+        <button class="page-tab" onclick="showPage(2,this)">Wells 6–10</button>
+      </div>
+
+      <div id="page1" class="well-cards-grid">
+        <% state.wellheads.slice(0,5).forEach(wh => { %>
+        <div class="well-card <%= wh.status %>" data-wh-id="<%= wh.id %>">
+          <div class="well-card-header">
+            <span class="well-card-id wh-id"><%= wh.unitId %></span>
+            <span class="pill pill-<%= wh.status === 'online' ? 'online' : wh.status === 'alarm' ? 'alarm' : wh.status === 'comms_fault' ? 'fault' : 'offline' %> status-pill" style="font-size:.68rem">
+              STATE <%= wh.operatingState %>
+            </span>
+          </div>
+          <div class="well-card-body">
+            <div class="well-actions">
+              <button class="btn-wh btn-start"  onclick="whCmd('wh:start', <%= wh.id %>)">START</button>
+              <button class="btn-wh btn-stop"   onclick="whCmd('wh:stop',  <%= wh.id %>)">STOP</button>
+              <button class="btn-wh btn-manual" onclick="openManual(<%= wh.id %>, <%= wh.choke.toFixed(1) %>)">MANUAL</button>
+            </div>
+            <div class="kv"><span class="kv-label">Mode</span><span class="kv-val wh-mode"><%= wh.manAuto === 1 ? 'MANUAL' : 'AUTO' %></span></div>
+            <div class="kv"><span class="kv-label">Desired</span><span class="kv-val wh-sp"><%= wh.plcSetpoint.toFixed(1) %></span><span class="val-unit">MSCFD</span></div>
+            <div class="kv"><span class="kv-label">Actual</span><span class="kv-val wh-actual"><%= wh.actualFlow.toFixed(1) %></span><span class="val-unit">MSCFD</span></div>
+            <div class="kv"><span class="kv-label">Local</span><span class="kv-val wh-local"><%= wh.localFlow.toFixed(1) %></span><span class="val-unit">MSCFD</span></div>
+            <div class="kv"><span class="kv-label">Controlled</span><span class="kv-val wh-ctrl"><%= wh.controlledFlow.toFixed(1) %></span><span class="val-unit">MSCFD</span></div>
+            <div class="kv"><span class="kv-label">Choke</span><span class="kv-val wh-choke"><%= wh.choke.toFixed(1) %>%</span></div>
+            <div class="kv"><span class="kv-label">Flow</span>
+              <span class="pill pill-<%= wh.flowStatus.toLowerCase() %> wh-flowpill" style="font-size:.7rem"><%= wh.flowStatus %></span>
+            </div>
+            <div class="kv"><span class="kv-label">Gas Prs</span><span class="kv-val wh-gasp"><%= wh.gasPress.toFixed(0) %></span><span class="val-unit">PSI</span></div>
+            <div class="kv"><span class="kv-label">Oil Prs</span><span class="kv-val wh-oilp"><%= wh.oilPress.toFixed(0) %></span><span class="val-unit">PSI</span></div>
+            <div class="kv"><span class="kv-label">Temp</span><span class="kv-val wh-temp"><%= wh.temp.toFixed(1) %></span><span class="val-unit">°F</span></div>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+
+      <div id="page2" class="well-cards-grid" style="display:none">
+        <% state.wellheads.slice(5,10).forEach(wh => { %>
+        <div class="well-card <%= wh.status %>" data-wh-id="<%= wh.id %>">
+          <div class="well-card-header">
+            <span class="well-card-id wh-id"><%= wh.unitId %></span>
+            <span class="pill pill-<%= wh.status === 'online' ? 'online' : wh.status === 'alarm' ? 'alarm' : wh.status === 'comms_fault' ? 'fault' : 'offline' %> status-pill" style="font-size:.68rem">
+              STATE <%= wh.operatingState %>
+            </span>
+          </div>
+          <div class="well-card-body">
+            <div class="well-actions">
+              <button class="btn-wh btn-start"  onclick="whCmd('wh:start', <%= wh.id %>)">START</button>
+              <button class="btn-wh btn-stop"   onclick="whCmd('wh:stop',  <%= wh.id %>)">STOP</button>
+              <button class="btn-wh btn-manual" onclick="openManual(<%= wh.id %>, <%= wh.choke.toFixed(1) %>)">MANUAL</button>
+            </div>
+            <div class="kv"><span class="kv-label">Mode</span><span class="kv-val wh-mode"><%= wh.manAuto === 1 ? 'MANUAL' : 'AUTO' %></span></div>
+            <div class="kv"><span class="kv-label">Desired</span><span class="kv-val wh-sp"><%= wh.plcSetpoint.toFixed(1) %></span><span class="val-unit">MSCFD</span></div>
+            <div class="kv"><span class="kv-label">Actual</span><span class="kv-val wh-actual"><%= wh.actualFlow.toFixed(1) %></span><span class="val-unit">MSCFD</span></div>
+            <div class="kv"><span class="kv-label">Local</span><span class="kv-val wh-local"><%= wh.localFlow.toFixed(1) %></span><span class="val-unit">MSCFD</span></div>
+            <div class="kv"><span class="kv-label">Controlled</span><span class="kv-val wh-ctrl"><%= wh.controlledFlow.toFixed(1) %></span><span class="val-unit">MSCFD</span></div>
+            <div class="kv"><span class="kv-label">Choke</span><span class="kv-val wh-choke"><%= wh.choke.toFixed(1) %>%</span></div>
+            <div class="kv"><span class="kv-label">Flow</span>
+              <span class="pill pill-<%= wh.flowStatus.toLowerCase() %> wh-flowpill" style="font-size:.7rem"><%= wh.flowStatus %></span>
+            </div>
+            <div class="kv"><span class="kv-label">Gas Prs</span><span class="kv-val wh-gasp"><%= wh.gasPress.toFixed(0) %></span><span class="val-unit">PSI</span></div>
+            <div class="kv"><span class="kv-label">Oil Prs</span><span class="kv-val wh-oilp"><%= wh.oilPress.toFixed(0) %></span><span class="val-unit">PSI</span></div>
+            <div class="kv"><span class="kv-label">Temp</span><span class="kv-val wh-temp"><%= wh.temp.toFixed(1) %></span><span class="val-unit">°F</span></div>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+    </main>
+  </div>
+  <%- include('partials/statusbar') %>
+</div>
+
+<!-- Manual choke modal -->
+<div class="modal-overlay" id="manualModal">
+  <div class="modal">
+    <div class="modal-title">Manual Choke Control</div>
+    <p style="color:var(--text-muted);font-size:.85rem;margin-bottom:1rem">Set manual choke position (0–100%)</p>
+    <input type="number" id="manualWHId" style="display:none">
+    <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:1rem">
+      <input type="range" id="chokeSlider" min="0" max="100" value="75" style="flex:1;accent-color:var(--primary)" oninput="document.getElementById('chokeVal').textContent=this.value+'%'">
+      <span id="chokeVal" style="font-family:var(--mono);min-width:44px;color:var(--primary)">75%</span>
+    </div>
+    <div style="display:flex;gap:.6rem">
+      <button class="btn btn-primary" onclick="applyManual()">Set Manual</button>
+      <button class="btn btn-ghost"   onclick="setAuto()">Set Auto</button>
+      <button class="btn btn-ghost"   onclick="closeModal()" style="margin-left:auto">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/socket-client.js"></script>
+<script>
+function showPage(n, btn) {
+  document.getElementById('page1').style.display = n === 1 ? 'grid' : 'none';
+  document.getElementById('page2').style.display = n === 2 ? 'grid' : 'none';
+  document.querySelectorAll('.page-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+function whCmd(cmd, id) { if(window.socket) socket.emit('cmd:' + cmd, { id }); }
+function openManual(id, choke) {
+  document.getElementById('manualWHId').value = id;
+  document.getElementById('chokeSlider').value = choke;
+  document.getElementById('chokeVal').textContent = choke + '%';
+  document.getElementById('manualModal').classList.add('open');
+}
+function closeModal() { document.getElementById('manualModal').classList.remove('open'); }
+function applyManual() {
+  const id = parseInt(document.getElementById('manualWHId').value);
+  const choke = parseFloat(document.getElementById('chokeSlider').value);
+  if(window.socket) socket.emit('cmd:wh:manual', { id, choke });
+  closeModal();
+}
+function setAuto() {
+  const id = parseInt(document.getElementById('manualWHId').value);
+  if(window.socket) socket.emit('cmd:wh:auto', { id });
+  closeModal();
+}
+</script>
+</body></html>

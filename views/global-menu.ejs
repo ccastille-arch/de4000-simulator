@@ -1,0 +1,109 @@
+<%- include('partials/head') %>
+<body>
+<div class="app-layout">
+  <div class="topbar">
+    <a href="/" class="topbar-brand">⚙️ <span>DE-4000 <span class="brand-sub">Global Menu</span></span></a>
+    <div class="topbar-right">
+      <span><span class="live-dot"></span>LIVE</span>
+    </div>
+  </div>
+  <div class="body-layout">
+    <%- include('partials/nav') %>
+    <main class="main-content">
+      <%- include('partials/flash') %>
+      <h2 style="font-size:1rem;font-weight:700;letter-spacing:1px;color:var(--primary);margin-bottom:.8rem">GLOBAL MENU</h2>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="menu-layout">
+          <nav class="menu-nav">
+            <% const menuItems = [
+              ['alarms','🔔 Alarms'],['dashboard','📊 Dashboard'],['network','🌐 Network'],
+              ['loops','🔄 Loops'],['values','🔢 Values'],['ds-outputs','📤 DS Outputs'],
+              ['control','🎛 Control'],['lube-no-flow','🛢 Lube No-Flow'],['trends','📈 Trends'],
+              ['events','📋 Events'],['global','🌍 Global'],['start-up','▶ Start-Up'],['channels','📡 Channels']
+            ] %>
+            <% menuItems.forEach(([key, label]) => { %>
+            <a class="menu-item <%= section === key ? 'active' : '' %>" href="/screen/global-menu?section=<%= key %>"><%= label %></a>
+            <% }) %>
+          </nav>
+          <div class="menu-panel">
+            <% if (section === 'alarms') { %>
+              <div class="card-title">ACTIVE ALARMS</div>
+              <% if (!state.alarms || state.alarms.length === 0) { %>
+                <p style="color:var(--primary);font-size:.9rem">✓ No active alarms</p>
+              <% } else { %>
+                <% state.alarms.forEach(a => { %>
+                <div class="card" style="border-color:var(--danger);margin-bottom:.5rem;padding:.5rem .8rem">
+                  <div style="display:flex;justify-content:space-between">
+                    <span class="pill pill-alarm"><%= a.severity.toUpperCase() %></span>
+                    <span style="font-size:.78rem;color:var(--text-muted)"><%= new Date(a.timestamp).toLocaleTimeString() %></span>
+                  </div>
+                  <p style="margin-top:.3rem;font-size:.85rem"><%= a.message %></p>
+                </div>
+                <% }) %>
+              <% } %>
+            <% } else if (section === 'loops') { %>
+              <div class="card-title">PID LOOP CONFIGURATION</div>
+              <% if (config && config.pids) { %>
+              <table class="inj-table">
+                <thead><tr><th>PID</th><th>En</th><th>P</th><th>I</th><th>D</th><th>Deadband</th><th>SP</th><th>Rev Act</th></tr></thead>
+                <tbody>
+                <% config.pids.forEach(p => { %>
+                <tr>
+                  <td>PID <%= p.id %></td>
+                  <td><span class="pill pill-<%= p.enable ? 'online' : 'offline' %>"><%= p.enable ? 'ON' : 'OFF' %></span></td>
+                  <td><%= p.pFactor %></td><td><%= p.iFactor %></td><td><%= p.dFactor %></td>
+                  <td><%= p.deadband %></td><td><%= p.sp %></td>
+                  <td><%= p.revAct ? 'YES' : 'NO' %></td>
+                </tr>
+                <% }) %>
+                </tbody>
+              </table>
+              <% } else { %>
+              <p style="color:var(--text-muted)">No DE4K config loaded. Upload via Admin to see PID configs.</p>
+              <% } %>
+            <% } else if (section === 'values') { %>
+              <div class="card-title">CURRENT TAG VALUES</div>
+              <table class="inj-table">
+                <thead><tr><th>Tag</th><th>Value</th><th>Unit</th></tr></thead>
+                <tbody>
+                  <% state.wellheads.forEach(wh => { %>
+                  <tr><td>wh<%= wh.id %>_flow (actual)</td><td style="color:var(--primary)"><%= wh.actualFlow.toFixed(2) %></td><td>MSCFD</td></tr>
+                  <tr><td>wh<%= wh.id %>_gasp</td><td><%= wh.gasPress.toFixed(1) %></td><td>PSI</td></tr>
+                  <tr><td>wh<%= wh.id %>_oilp</td><td><%= wh.oilPress.toFixed(1) %></td><td>PSI</td></tr>
+                  <% }) %>
+                  <tr><td>totalwhFLOW</td><td style="color:var(--primary)"><%= state.totalWhFlow.toFixed(2) %></td><td>MSCFD</td></tr>
+                  <tr><td>totalcompFLOW</td><td style="color:var(--primary)"><%= state.totalCompFlow.toFixed(2) %></td><td>MSCFD</td></tr>
+                  <tr><td>flowOffset</td><td><%= state.flowOffset.toFixed(3) %></td><td>MSCFD</td></tr>
+                </tbody>
+              </table>
+            <% } else if (section === 'network') { %>
+              <div class="card-title">NETWORK CONFIGURATION</div>
+              <div class="kv"><span class="kv-label">Network Address</span><span class="kv-val"><%= config?.networkAddr || '192.168.1.2' %></span></div>
+              <div class="kv"><span class="kv-label">Modbus Address</span><span class="kv-val"><%= config?.modbusAddr || '1' %></span></div>
+              <div class="kv"><span class="kv-label">Controller Version</span><span class="kv-val"><%= config?.ctlVer || 'DE-4000 Controller Module 3.0.9' %></span></div>
+              <div class="kv"><span class="kv-label">Terminal 1 Version</span><span class="kv-val"><%= config?.t1Ver || 'DE-4000 Terminal Module 3.0.9' %></span></div>
+            <% } else if (section === 'dashboard') { %>
+              <p style="color:var(--text-muted);margin-bottom:.8rem">Redirecting to dashboard...</p>
+              <a href="/screen/global-params" class="btn btn-primary">Open Global Params</a>
+            <% } else if (section === 'trends') { %>
+              <a href="/screen/trends" class="btn btn-primary">Open Trends Screen</a>
+            <% } else if (section === 'events') { %>
+              <a href="/screen/events" class="btn btn-primary">Open Events Log</a>
+            <% } else { %>
+              <div style="text-align:center;padding:2rem;color:var(--text-muted)">
+                <p style="font-size:2rem;margin-bottom:.5rem">🚧</p>
+                <p>This section is display-only in simulator mode.</p>
+                <p style="font-size:.8rem;margin-top:.4rem">Connect to a live DE-4000 panel for full functionality.</p>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <%- include('partials/statusbar') %>
+</div>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/socket-client.js"></script>
+</body></html>
